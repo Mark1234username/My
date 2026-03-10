@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fat Loss Pro — Premium Tracker</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #060a12;
+            --surface: #0d1424;
+            --surface2: #111827;
+            --border: rgba(255,255,255,0.06);
+            --border-bright: rgba(255,255,255,0.12);
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --accent: #6366f1;
+            --accent2: #818cf8;
+            --fire: #f97316;
+            --gold: #fbbf24;
+            --green: #22c55e;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --glow-accent: rgba(99,102,241,0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Noto Sans Thai', 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 6rem;
+            overflow-x: hidden;
+        }
+
+        /* Grid bg */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(99,102,241,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99,102,241,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Orb glow */
+        body::after {
+            content: '';
+            position: fixed;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        * { position: relative; }
+
+        /* ───── BANNER ───── */
+        #countdown-banner {
+            background: linear-gradient(90deg, rgba(99,102,241,0.15), rgba(129,140,248,0.08), rgba(99,102,241,0.15));
+            border-bottom: 1px solid rgba(99,102,241,0.2);
+            padding: 8px 16px;
+            text-align: center;
+            z-index: 60;
+        }
+        #countdown-banner p {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            color: #a5b4fc;
+        }
+
+        /* ───── HEADER ───── */
+        header {
+            background: rgba(6,10,18,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-bright);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .header-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: white;
+        }
+        .logo .fire-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 0 16px rgba(249,115,22,0.4);
+        }
+        .logo span { color: #818cf8; }
+
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .header-cal {
+            display: none;
+            text-align: right;
+        }
+        @media(min-width: 480px) { .header-cal { display: block; } }
+        .header-cal .label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+        .header-cal .value { font-size: 13px; font-weight: 700; color: #a5b4fc; }
+
+        .streak-pill {
+            background: rgba(251,191,36,0.08);
+            border: 1px solid rgba(251,191,36,0.2);
+            border-radius: 12px;
+            padding: 6px 14px;
+            text-align: center;
+        }
+        .streak-pill .label { font-size: 8px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); display: block; }
+        .streak-pill .value { font-size: 20px; font-weight: 800; color: var(--gold); line-height: 1.1; display: block; }
+
+        /* ───── NAV ───── */
+        main { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+
+        nav.tab-nav {
+            display: flex;
+            background: var(--surface);
+            border: 1px solid var(--border-bright);
+            border-radius: 18px;
+            padding: 5px;
+            gap: 2px;
+            position: sticky;
+            top: 73px;
+            z-index: 40;
+            backdrop-filter: blur(20px);
+            margin-bottom: 24px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border-radius: 13px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .tab-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+        .tab-btn.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99,102,241,0.4);
+        }
+        .tab-btn i { font-size: 13px; }
+        .tab-label { display: none; }
+        @media(min-width: 480px) { .tab-label { display: inline; } }
+
+        /* ───── TAB CONTENT ───── */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeUp 0.3s ease; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ───── CARDS ───── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border-bright);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .card-accent-indigo { border-left: 3px solid var(--accent); }
+        .card-accent-blue { border-left: 3px solid var(--blue); }
+        .card-accent-gold { border-left: 3px solid var(--gold); }
+        .card-accent-green { border-left: 3px solid var(--green); }
+        .card-accent-red { border-left: 3px solid var(--red); }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.01em;
+            margin-bottom: 4px;
+        }
+        .section-sub {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 0.03em;
+            margin-bottom: 16px;
+        }
+
+        /* ───── AI BUTTON ───── */
+        .ai-btn {
+            background: linear-gradient(90deg, #6366f1, #a855f7, #6366f1);
+            background-size: 200% auto;
+            animation: shimmer 3s linear infinite;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            letter-spacing: 0.02em;
+        }
+        .ai-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* ───── INPUTS ───── */
+        .inp {
+            background: rgba(6,10,18,0.8);
+            border: 1px solid var(--border-bright);
+            color: var(--text);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-family: inherit;
+            width: 100%;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .inp:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+        .inp::placeholder { color: var(--muted); }
+        select.inp { cursor: pointer; }
+
+        label.form-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        /* ───── MEAL TABLE ───── */
+        .meal-table { width: 100%; border-collapse: collapse; min-width: 500px; }
+        .meal-table th {
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+        .meal-table td { padding: 6px 6px; }
+        .meal-table tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+        .meal-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .day-badge {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--accent2);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+            padding: 0 8px;
+        }
+        .meal-input {
+            background: rgba(6,10,18,0.6);
+            border: 1px solid transparent;
+            color: var(--text);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-family: inherit;
+            width: 100%;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .meal-input:focus {
+            border-color: rgba(99,102,241,0.4);
+            background: rgba(99,102,241,0.08);
+        }
+        .meal-input::placeholder { color: var(--muted); }
+
+        /* ───── CHECKLIST ───── */
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: rgba(6,10,18,0.5);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .check-item:hover { border-color: rgba(99,102,241,0.3); background: rgba(99,102,241,0.05); }
+        .check-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        .check-item span { font-size: 13px; color: #cbd5e1; }
+
+        /* ───── BUTTONS ───── */
+        .btn {
+            padding: 11px 20px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: white;
+            box-shadow: 0 4px 15px rgba(34,197,94,0.25);
+        }
+        .btn-success:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(34,197,94,0.35); }
+        .btn-fail {
+            background: var(--surface2);
+            color: var(--muted);
+            border: 1px solid var(--border-bright);
+        }
+        .btn-fail:hover { color: var(--red); border-color: rgba(239,68,68,0.3); }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
+        }
+        .btn-primary:hover { background: #4f46e5; transform: translateY(-1px); }
+        .btn-blue {
+            background: var(--blue);
+            color: white;
+        }
+        .btn-blue:hover { background: #2563eb; }
+        .btn-outline-red {
+            background: rgba(239,68,68,0.06);
+            color: var(--red);
+            border: 1px solid rgba(239,68,68,0.2);
+        }
+        .btn-outline-red:hover { background: rgba(239,68,68,0.15); }
+        .btn-green { background: var(--green); color: white; }
+        .btn-sm { padding: 7px 14px; font-size: 11px; border-radius: 9px; }
+        .btn-full { width: 100%; }
+
+        /* ───── HISTORY ITEMS ───── */
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: rgba(6,10,18,0.5);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: border-color 0.2s;
+        }
+        .history-item:hover { border-color: var(--border-bright); }
+
+        /* ───── CIRCULAR PROGRESS ───── */
+        .circle-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
+        .circle-center {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ───── STATS GRID ───── */
+        .stat-box {
+            background: rgba(6,10,18,0.6);
+            border: 1px solid var(--border-bright);
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+        .stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 4px; }
+        .stat-value { font-size: 22px; font-weight: 800; color: white; }
+
+        /* ───── WORKOUT CARD ───── */
+        .workout-card {
+            background: var(--surface);
+            border: 1px solid var(--border-bright);
+            border-left: 3px solid var(--accent);
+            border-radius: 18px;
+            padding: 20px;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+        .workout-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+        .workout-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; padding-top: 14px; border-top: 1px solid var(--border); margin-top: 14px; }
+        .wstat { text-align: center; }
+        .wstat .wlabel { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 4px; }
+        .wstat .wvalue { font-size: 18px; font-weight: 800; color: #a5b4fc; }
+        .wstat:nth-child(2) { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+
+        /* ───── NOTE ITEMS ───── */
+        .note-item {
+            background: rgba(6,10,18,0.5);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        /* ───── COOLDOWN ───── */
+        .cooldown-box {
+            display: none;
+            text-align: center;
+            padding: 14px;
+            background: rgba(99,102,241,0.08);
+            border: 1px solid rgba(99,102,241,0.2);
+            border-radius: 14px;
+            color: #a5b4fc;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* ───── TOAST ───── */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 100;
+            pointer-events: none;
+            box-shadow: 0 8px 30px rgba(99,102,241,0.4);
+            white-space: nowrap;
+        }
+
+        /* ───── TASK EDITOR ───── */
+        .task-edit-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .task-edit-row input { flex: 1; }
+
+        /* ───── MACRO RESULTS ───── */
+        #macro-results { display: none; }
+        #macro-results.show { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--border); }
+
+        /* ───── GRID HELPERS ───── */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        @media(max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .col-span-2 { grid-column: span 2; }
+        @media(max-width: 480px) { .col-span-2 { grid-column: span 1; } }
+
+        .lg-layout { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+        @media(max-width: 768px) { .lg-layout { grid-template-columns: 1fr; } }
+        .lg-col-2 { grid-column: span 2; }
+        @media(max-width: 768px) { .lg-col-2 { grid-column: span 1; } }
+
+        .space-y > * + * { margin-top: 12px; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .flex-gap { display: flex; gap: 10px; }
+
+        .overflow-x { overflow-x: auto; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+
+        /* YouTube button */
+        .yt-btn {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.2);
+            color: var(--red);
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .yt-btn:hover { background: var(--red); color: white; transform: scale(1.1); }
+
+        /* Cheat day pill */
+        .redeem-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 14px;
+            transition: all 0.2s;
+        }
+        .redeem-btn:disabled { background: var(--surface2); color: var(--muted); cursor: default; }
+        .redeem-btn.ready {
+            background: linear-gradient(135deg, var(--gold), #f59e0b);
+            color: #1c1917;
+            box-shadow: 0 4px 20px rgba(251,191,36,0.3);
+        }
+        .redeem-btn.ready:hover { transform: translateY(-2px); }
+
+        /* Day label */
+        .day-label {
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            background: rgba(99,102,241,0.12);
+            color: var(--accent2);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        /* Section heading with accent line */
+        .heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .heading .accent-bar {
+            width: 3px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+        .heading h2 { font-size: 15px; font-weight: 700; color: white; }
+        .heading p { font-size: 10px; color: var(--muted); }
+
+        /* Workout editor form */
+        .we-card {
+            background: rgba(6,10,18,0.6);
+            border: 1px solid var(--border-bright);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .we-card .day-title {
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--accent2);
+            margin-bottom: 12px;
+        }
+        textarea.inp { height: 64px; resize: vertical; }
+
+        /* YT input row */
+        .yt-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(6,10,18,0.6);
+            border: 1px solid var(--border-bright);
+            border-radius: 10px;
+            padding: 8px 12px;
+            transition: border-color 0.2s;
+        }
+        .yt-row:focus-within { border-color: rgba(239,68,68,0.4); }
+        .yt-row input { background: transparent; border: none; outline: none; color: var(--text); font-family: inherit; font-size: 12px; flex: 1; }
+        .yt-row input::placeholder { color: var(--muted); }
+
+        /* Vertical center */
+        .vc { display: flex; align-items: center; }
+
+        /* Badge status */
+        .badge { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 8px; border-radius: 6px; }
+        .badge-success { background: rgba(34,197,94,0.1); color: var(--green); }
+        .badge-fail { background: rgba(239,68,68,0.1); color: var(--red); }
+
+        /* Tiny btn */
+        .btn-tiny {
+            font-size: 10px;
+            font-weight: 600;
+            font-family: inherit;
+            padding: 5px 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mt4 { margin-top: 16px; }
+        .mt6 { margin-top: 24px; }
+        .mt2 { margin-top: 8px; }
+        .mb4 { margin-bottom: 16px; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="countdown-banner">
+        <p><i class="fas fa-fire" style="color:#f97316;margin-right:8px"></i><span id="countdown-text">กำลังโหลดข้อมูล...</span></p>
+    </div>
+
+    <header>
+        <div class="header-inner">
+            <div class="logo">
+                <div class="fire-icon">🔥</div>
+                Fat Loss <span>&nbsp;Pro</span>
+            </div>
+            <div class="header-right">
+                <div class="header-cal">
+                    <div class="label">เป้าหมายวันนี้</div>
+                    <div class="value" id="header-cal-display">-- kcal</div>
+                </div>
+                <div class="streak-pill">
+                    <span class="label">แต้มสะสม</span>
+                    <span class="value" id="streak-header">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <nav class="tab-nav">
+            <button class="tab-btn active" id="btn-meal-plan" onclick="showTab('meal-plan')">
+                <i class="fas fa-utensils"></i><span class="tab-label">อาหาร</span>
+            </button>
+            <button class="tab-btn" id="btn-daily-tracker" onclick="showTab('daily-tracker')">
+                <i class="fas fa-calendar-check"></i><span class="tab-label">บันทึก</span>
+            </button>
+            <button class="tab-btn" id="btn-workout" onclick="showTab('workout')">
+                <i class="fas fa-dumbbell"></i><span class="tab-label">ออกกำลัง</span>
+            </button>
+            <button class="tab-btn" id="btn-shopping" onclick="showTab('shopping')">
+                <i class="fas fa-cart-shopping"></i><span class="tab-label">ของซื้อ</span>
+            </button>
+            <button class="tab-btn" id="btn-settings" onclick="showTab('settings')">
+                <i class="fas fa-gear"></i><span class="tab-label">ตั้งค่า</span>
+            </button>
+        </nav>
+
+        <!-- ══════ MEAL PLAN ══════ -->
+        <section id="meal-plan" class="tab-content active">
+            <div class="card">
+                <div class="flex-between mb4">
+                    <div>
+                        <div class="section-title">แผนการทานอาหาร</div>
+                        <div class="section-sub">เป้าหมาย: <span id="target-info" style="color:#a5b4fc">-- kcal</span></div>
+                    </div>
+                    <button onclick="generateAIMealPlan()" id="ai-meal-btn" class="ai-btn">✨ AI แนะนำเมนู</button>
+                </div>
+                <div class="overflow-x">
+                    <table class="meal-table">
+                        <thead>
+                            <tr>
+                                <th>วัน</th>
+                                <th>🌅 เช้า</th>
+                                <th>☀️ กลางวัน</th>
+                                <th>🌙 เย็น</th>
+                            </tr>
+                        </thead>
+                        <tbody id="meal-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════ DAILY TRACKER ══════ -->
+        <section id="daily-tracker" class="tab-content">
+            <div class="lg-layout">
+                <div class="lg-col-2 space-y">
+
+                    <div class="card">
+                        <div class="flex-between mb4">
+                            <div class="section-title">สิ่งที่ต้องทำวันนี้</div>
+                            <button onclick="decrementStreak()" class="btn-tiny" style="background:rgba(239,68,68,0.08);color:#f87171;border:1px solid rgba(239,68,68,0.2)">
+                                <i class="fas fa-minus" style="margin-right:4px"></i>ลด 1 แต้ม
+                            </button>
+                        </div>
+                        <div id="checklist-container" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:16px"></div>
+                        <div>
+                            <div id="cooldown-timer" class="cooldown-box mb4" style="display:none">
+                                <i class="fas fa-clock" style="margin-right:6px"></i>บันทึกครั้งต่อไปได้ใน: <span id="timer-countdown" style="color:white">--:--:--</span>
+                            </div>
+                            <div class="flex-gap" id="tracker-buttons">
+                                <button id="btn-success" onclick="completeDay('success')" class="btn btn-success btn-full">
+                                    <i class="fas fa-check" style="margin-right:6px"></i>บันทึกสำเร็จ (+1 แต้ม)
+                                </button>
+                                <button id="btn-fail" onclick="completeDay('fail')" class="btn btn-fail btn-full">
+                                    <i class="fas fa-times" style="margin-right:6px"></i>ไม่สำเร็จ
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="heading">
+                            <div class="accent-bar"></div>
+                            <div>
+                                <h2>ประวัติบันทึก 7 วันล่าสุด</h2>
+                            </div>
+                        </div>
+                        <div class="space-y" id="history-log"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="heading">
+                            <div class="accent-bar"></div>
+                            <div>
+                                <h2>จดบันทึกย้อนหลัง 7 วัน</h2>
+                            </div>
+                        </div>
+                        <div class="flex-gap mb4">
+                            <input type="text" id="note-input" class="inp" placeholder="จดบันทึกของวันนี้...">
+                            <button onclick="addNote()" class="btn btn-primary" style="white-space:nowrap">บันทึก</button>
+                        </div>
+                        <div class="space-y" id="notes-history"></div>
+                    </div>
+
+                </div>
+
+                <!-- Cheat Day sidebar -->
+                <div>
+                    <div class="card" style="text-align:center">
+                        <div style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:16px">ความคืบหน้า Cheat Day</div>
+                        <div class="circle-wrap" style="height:160px">
+                            <svg width="140" height="140" style="transform:rotate(-90deg)">
+                                <circle cx="70" cy="70" r="62" stroke="rgba(255,255,255,0.05)" stroke-width="10" fill="none"/>
+                                <circle id="cheat-progress-circle" cx="70" cy="70" r="62" stroke="url(#pg)" stroke-width="10" fill="none"
+                                    stroke-dasharray="389.56" stroke-dashoffset="389.56" stroke-linecap="round"
+                                    style="transition:stroke-dashoffset 1s ease"/>
+                                <defs>
+                                    <linearGradient id="pg" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#6366f1"/>
+                                        <stop offset="100%" stop-color="#a855f7"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="circle-center">
+                                <div style="font-size:44px;font-weight:900;color:white;line-height:1" id="streak-display">0</div>
+                                <div style="font-size:10px;color:var(--muted);margin-top:2px">เป้า <span id="target-display">7</span> วัน</div>
+                            </div>
+                        </div>
+                        <button id="redeem-btn" onclick="redeemCheatDay()" class="redeem-btn" disabled>
+                            แลกวัน Cheat Day 🍕
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══════ WORKOUT ══════ -->
+        <section id="workout" class="tab-content">
+            <div id="workout-list"></div>
+        </section>
+
+        <!-- ══════ SETTINGS ══════ -->
+        <section id="settings" class="tab-content">
+
+            <div class="card card-accent-blue">
+                <div class="heading">
+                    <div class="accent-bar" style="background:var(--blue)"></div>
+                    <div><h2 style="color:var(--blue)"><i class="fas fa-calculator" style="margin-right:6px"></i>คำนวณเป้าหมาย (TDEE)</h2></div>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <label class="form-label">เพศ</label>
+                        <select id="calc-gender" class="inp">
+                            <option value="male">ชาย</option>
+                            <option value="female">หญิง</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">อายุ (ปี)</label>
+                        <input type="number" id="calc-age" class="inp" placeholder="เช่น 25">
+                    </div>
+                    <div>
+                        <label class="form-label">น้ำหนัก (กก.)</label>
+                        <input type="number" id="calc-weight" class="inp" placeholder="เช่น 75">
+                    </div>
+                    <div>
+                        <label class="form-label">ส่วนสูง (ซม.)</label>
+                        <input type="number" id="calc-height" class="inp" placeholder="เช่น 175">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="form-label">ระดับกิจกรรม</label>
+                        <select id="calc-activity" class="inp">
+                            <option value="1.2">นั่งทำงาน (ไม่ออกกำลังกาย)</option>
+                            <option value="1.375">ออกกำลังกายเบาๆ (1-3 วัน/สัปดาห์)</option>
+                            <option value="1.55">ออกกำลังกายปานกลาง (3-5 วัน)</option>
+                            <option value="1.725">ออกกำลังกายหนัก (6-7 วัน)</option>
+                            <option value="1.9">นักกีฬา/ใช้แรงงานหนัก</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="form-label">เป้าหมาย</label>
+                        <select id="calc-goal" class="inp">
+                            <option value="lose">ลดไขมัน (Deficit -20%)</option>
+                            <option value="maintain">รักษาน้ำหนัก</option>
+                            <option value="gain">เพิ่มกล้ามเนื้อ (+10%)</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="calculateMacros()" class="btn btn-blue btn-full mt4">คำนวณและตั้งค่าเป้าหมาย</button>
+                <div id="macro-results">
+                    <div class="stat-box" style="border-color:rgba(59,130,246,0.2)">
+                        <div class="stat-label" style="color:#93c5fd">แคลอรี่ที่แนะนำ</div>
+                        <div class="stat-value"><span id="res-cal">0</span> <span style="font-size:13px;font-weight:400;color:var(--muted)">kcal</span></div>
+                    </div>
+                    <div class="stat-box" style="border-color:rgba(99,102,241,0.2)">
+                        <div class="stat-label" style="color:#a5b4fc">โปรตีนที่ควรได้รับ</div>
+                        <div class="stat-value"><span id="res-pro">0</span> <span style="font-size:13px;font-weight:400;color:var(--muted)">g</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-accent-gold">
+                <div class="heading">
+                    <div class="accent-bar" style="background:var(--gold)"></div>
+                    <div><h2 style="color:var(--gold)"><i class="fas fa-pizza-slice" style="margin-right:6px"></i>ตั้งค่า Cheat Day</h2></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;font-size:12px;color:#cbd5e1">
+                    <span>สะสมกี่แต้มเพื่อแลก 1 วัน:</span>
+                    <input type="number" id="set-cheat-target" onchange="updateCheatSettings(this.value)" class="inp" style="width:80px;text-align:center;font-weight:700">
+                </div>
+            </div>
+
+            <div class="card card-accent-green">
+                <div class="flex-between mb4">
+                    <div class="heading" style="margin-bottom:0">
+                        <div class="accent-bar" style="background:var(--green)"></div>
+                        <div><h2 style="color:var(--green)"><i class="fas fa-list-check" style="margin-right:6px"></i>จัดการภารกิจรายวัน</h2></div>
+                    </div>
+                    <button onclick="resetTasksToDefault()" class="btn-tiny" style="background:transparent;color:var(--muted);text-decoration:underline">Reset</button>
+                </div>
+                <div id="task-editor-list" class="space-y mb4"></div>
+                <div class="flex-gap">
+                    <input type="text" id="new-task-input" class="inp" placeholder="เพิ่มภารกิจใหม่...">
+                    <button onclick="addNewTask()" class="btn btn-green btn-sm" style="white-space:nowrap">เพิ่ม</button>
+                </div>
+            </div>
+
+            <div class="card card-accent-indigo">
+                <div class="heading">
+                    <div class="accent-bar"></div>
+                    <div><h2><i class="fas fa-dumbbell" style="margin-right:6px;color:var(--accent2)"></i>แก้ไขตารางออกกำลังกาย</h2></div>
+                </div>
+                <div id="workout-editor"></div>
+                <button onclick="saveAllSettings()" class="btn btn-primary btn-full mt4">
+                    <i class="fas fa-save" style="margin-right:6px"></i>บันทึกข้อมูลทั้งหมด
+                </button>
+            </div>
+
+            <div class="card card-accent-red">
+                <div class="heading">
+                    <div class="accent-bar" style="background:var(--red)"></div>
+                    <div><h2 style="color:var(--red)"><i class="fas fa-triangle-exclamation" style="margin-right:6px"></i>โซนอันตราย</h2></div>
+                </div>
+                <p style="font-size:11px;color:var(--muted);margin-bottom:14px">การล้างข้อมูลจะทำให้แต้มสะสม, ประวัติ และตารางที่ตั้งค่าไว้หายทั้งหมด</p>
+                <button onclick="clearAllData()" class="btn btn-outline-red btn-full">ล้างข้อมูลทั้งหมด (Reset App)</button>
+            </div>
+
+        </section>
+
+        <!-- ══════ SHOPPING LIST ══════ -->
+        <section id="shopping" class="tab-content">
+            <div class="card card-accent-green">
+                <div class="flex-between mb4">
+                    <div class="heading" style="margin-bottom:0">
+                        <div class="accent-bar" style="background:var(--green)"></div>
+                        <div><h2 style="color:var(--green)"><i class="fas fa-cart-plus" style="margin-right:6px"></i>เพิ่มสินค้า</h2></div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <label class="form-label">หมวดหมู่</label>
+                        <select id="shop-category" class="inp">
+                            <option value="อาหารเสริม">อาหารเสริม 💊</option>
+                            <option value="อุปกรณ์ออกกำลังกาย">อุปกรณ์ออกกำลังกาย 🏋️</option>
+                            <option value="อาหารสุขภาพ">อาหารสุขภาพ 🥗</option>
+                            <option value="เสื้อผ้ากีฬา">เสื้อผ้ากีฬา 👕</option>
+                            <option value="เครื่องดื่ม">เครื่องดื่ม 🧃</option>
+                            <option value="อื่นๆ">อื่นๆ 📦</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">ชื่อสินค้า</label>
+                        <input type="text" id="shop-name" class="inp" placeholder="เช่น Whey Protein, ดัมเบล...">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="form-label">รายละเอียด</label>
+                        <input type="text" id="shop-desc" class="inp" placeholder="บันทึกรายละเอียดเพิ่มเติม...">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="form-label">ลิงก์สินค้า (URL)</label>
+                        <div class="yt-row">
+                            <i class="fas fa-link" style="color:var(--accent2);font-size:12px"></i>
+                            <input type="text" id="shop-link" placeholder="วางลิงก์ที่นี่เพื่อเปิดหน้าสินค้า...">
+                        </div>
+                    </div>
+                </div>
+                <button onclick="addShopItem()" class="btn btn-green btn-full mt4">
+                    <i class="fas fa-plus" style="margin-right:6px"></i>เพิ่มในรายการ
+                </button>
+            </div>
+
+            <!-- Filter by category -->
+            <div class="card" style="padding:14px 20px">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);white-space:nowrap">กรองหมวดหมู่:</span>
+                    <div id="shop-filter-btns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+                </div>
+            </div>
+
+            <!-- Shopping items list -->
+            <div id="shop-items-container" class="space-y"></div>
+        </section>
+
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+        const apiKey = "AIzaSyCVgpvqGE4JBwbAQYbqqJlRzEOidx1sdwE";
+        const DEFAULT_TASKS = ["คุมอาหารครบทุกมื้อ","ดื่มน้ำ 2.5 ลิตร+","ออกกำลังกายตามตาราง","งดน้ำหวาน/ขนม","นอนก่อน 23:00"];
+
+        let state = JSON.parse(localStorage.getItem('fat_loss_pro_v6')) || {
+            streak: 0,
+            cheatTarget: 7,
+            targetCal: 0,
+            targetPro: 0,
+            lastRecorded: 0,
+            checklist: [...DEFAULT_TASKS],
+            history: [],
+            notes: [],
+            meals: Array(7).fill(null).map(() => ({ breakfast: "", lunch: "", dinner: "" })),
+            workouts: [
+                { day: "จันทร์", title: "Full Body A", desc: "เน้นกล้ามเนื้อมัดใหญ่ (อก, หลัง, ขา)", sets: 3, reps: "12-15", rest: "60s", link: "" },
+                { day: "อังคาร", title: "LISS Cardio", desc: "เดินเร็ว Zone 2 คุมหัวใจให้คงที่", sets: 1, reps: "45 นาที", rest: "-", link: "" },
+                { day: "พุธ", title: "Lower Body", desc: "เน้นช่วงล่าง ก้น และขาหลัง", sets: 4, reps: "10-12", rest: "90s", link: "" },
+                { day: "พฤหัสบดี", title: "Recovery Day", desc: "โยคะ ยืดเหยียดกล้ามเนื้อทั่วตัว", sets: 1, reps: "20 นาที", rest: "-", link: "" },
+                { day: "ศุกร์", title: "Upper Body", desc: "ไหล่ แขน และหน้าท้อง", sets: 3, reps: "12", rest: "60s", link: "" },
+                { day: "เสาร์", title: "HIIT Burn", desc: "คาร์ดิโอความเข้มข้นสูง", sets: 5, reps: "40 วิ / ท่า", rest: "20 วิ", link: "" },
+                { day: "อาทิตย์", title: "Rest Day", desc: "พักผ่อนเต็มที่", sets: 0, reps: "-", rest: "-", link: "" }
+            ]
+        };
+
+        const dayNames = ["จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์","อาทิตย์"];
+        let timerInterval;
+
+        function save() { localStorage.setItem('fat_loss_pro_v6', JSON.stringify(state)); updateUI(); }
+
+        function clearAllData() {
+            if (confirm("⚠️ คุณแน่ใจใช่ไหม? ข้อมูลทุกอย่างจะหายถาวร!")) {
+                localStorage.removeItem('fat_loss_pro_v6');
+                location.reload();
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('streak-header').innerText = state.streak;
+            document.getElementById('streak-display').innerText = state.streak;
+            document.getElementById('target-display').innerText = state.cheatTarget;
+            document.getElementById('set-cheat-target').value = state.cheatTarget;
+            const calText = state.targetCal > 0 ? `${state.targetCal} kcal` : "-- kcal";
+            document.getElementById('header-cal-display').innerText = calText;
+            document.getElementById('target-info').innerText = calText;
+            const circle = document.getElementById('cheat-progress-circle');
+            const pct = Math.min((state.streak / state.cheatTarget) * 100, 100);
+            const circum = 389.56;
+            circle.style.strokeDashoffset = circum - (circum * pct / 100);
+            updateBanner();
+            updateCooldownStatus();
+        }
+
+        function updateBanner() {
+            const diff = state.cheatTarget - state.streak;
+            const banner = document.getElementById('countdown-text');
+            if (diff > 0) banner.innerHTML = `อีก <b style="color:white">${diff} วัน</b> จะถึงวัน Cheat Day ของคุณ! 🍕`;
+            else banner.innerHTML = `🌟 <b style="color:white">สำเร็จ!</b> พร้อมแลกวัน Cheat Day แล้วครับ 🍔`;
+            const btn = document.getElementById('redeem-btn');
+            if (state.streak >= state.cheatTarget) {
+                btn.disabled = false;
+                btn.className = 'redeem-btn ready';
+                btn.innerText = 'แลกวัน Cheat Day! 🍕';
+            } else {
+                btn.disabled = true;
+                btn.className = 'redeem-btn';
+                btn.innerText = `อีก ${state.cheatTarget - state.streak} วัน`;
+            }
+        }
+
+        function updateCooldownStatus() {
+            const cooldownPeriod = 24 * 60 * 60 * 1000;
+            const timePassed = Date.now() - state.lastRecorded;
+            const timerEl = document.getElementById('cooldown-timer');
+            const btnsEl = document.getElementById('tracker-buttons');
+            if (timePassed < cooldownPeriod) {
+                timerEl.style.display = 'block';
+                btnsEl.style.display = 'none';
+                startCountdown(cooldownPeriod - timePassed);
+            } else {
+                timerEl.style.display = 'none';
+                btnsEl.style.display = 'flex';
+                clearInterval(timerInterval);
+            }
+        }
+
+        function startCountdown(ms) {
+            clearInterval(timerInterval);
+            const display = document.getElementById('timer-countdown');
+            function tick() {
+                if (ms <= 0) { updateCooldownStatus(); return; }
+                const h = Math.floor(ms / 3600000);
+                const m = Math.floor((ms % 3600000) / 60000);
+                const s = Math.floor((ms % 60000) / 1000);
+                display.innerText = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                ms -= 1000;
+            }
+            tick();
+            timerInterval = setInterval(tick, 1000);
+        }
+
+        function showTab(id) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('btn-' + id).classList.add('active');
+            if (id === 'meal-plan') renderMeals();
+            if (id === 'daily-tracker') { renderTracker(); renderNotes(); renderHistory(); }
+            if (id === 'workout') renderWorkouts();
+            if (id === 'settings') { renderSettings(); renderTaskEditor(); }
+            if (id === 'shopping') renderShop();
+        }
+
+        function calculateMacros() {
+            const gender = document.getElementById('calc-gender').value;
+            const weight = parseFloat(document.getElementById('calc-weight').value);
+            const height = parseFloat(document.getElementById('calc-height').value);
+            const age = parseFloat(document.getElementById('calc-age').value);
+            const activity = parseFloat(document.getElementById('calc-activity').value);
+            const goal = document.getElementById('calc-goal').value;
+            if (!weight || !height || !age) { showToast("กรุณากรอกข้อมูลให้ครบถ้วน"); return; }
+            let bmr = gender === 'male'
+                ? 10*weight + 6.25*height - 5*age + 5
+                : 10*weight + 6.25*height - 5*age - 161;
+            let tdee = bmr * activity;
+            if (goal === 'lose') state.targetCal = Math.round(tdee * 0.8);
+            else if (goal === 'gain') state.targetCal = Math.round(tdee * 1.1);
+            else state.targetCal = Math.round(tdee);
+            state.targetPro = Math.round(weight * 2);
+            document.getElementById('res-cal').innerText = state.targetCal;
+            document.getElementById('res-pro').innerText = state.targetPro;
+            document.getElementById('macro-results').classList.add('show');
+            save(); showToast("คำนวณเป้าหมายรายวันเรียบร้อยแล้ว ✅");
+        }
+
+        function renderWorkouts() {
+            document.getElementById('workout-list').innerHTML = state.workouts.map(w => `
+                <div class="workout-card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                        <div>
+                            <div class="day-label">วัน${w.day}</div>
+                            <div style="font-size:16px;font-weight:800;color:white;margin-top:8px">${w.title}</div>
+                            <div style="font-size:12px;color:var(--muted);margin-top:4px">${w.desc}</div>
+                        </div>
+                        <a href="${w.link && w.link.trim() ? w.link : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(w.title)}" target="_blank" class="yt-btn">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                    <div class="workout-stats">
+                        <div class="wstat"><div class="wlabel">เซ็ต</div><div class="wvalue">${w.sets || '-'}</div></div>
+                        <div class="wstat"><div class="wlabel">ครั้ง/เวลา</div><div class="wvalue" style="font-size:14px">${w.reps || '-'}</div></div>
+                        <div class="wstat"><div class="wlabel">พัก</div><div class="wvalue">${w.rest || '-'}</div></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMeals() {
+            document.getElementById('meal-table-body').innerHTML = state.meals.map((m, i) => `
+                <tr>
+                    <td><div class="day-badge">${dayNames[i]}</div></td>
+                    <td><input onchange="updateMeal(${i},'breakfast',this.value)" value="${m.breakfast}" class="meal-input" placeholder="—"></td>
+                    <td><input onchange="updateMeal(${i},'lunch',this.value)" value="${m.lunch}" class="meal-input" placeholder="—"></td>
+                    <td><input onchange="updateMeal(${i},'dinner',this.value)" value="${m.dinner}" class="meal-input" placeholder="—"></td>
+                </tr>
+            `).join('');
+        }
+        function updateMeal(idx, type, val) { state.meals[idx][type] = val; save(); }
+
+        function renderTracker() {
+            document.getElementById('checklist-container').innerHTML = state.checklist.map(item => `
+                <label class="check-item">
+                    <input type="checkbox" class="w-4 h-4">
+                    <span>${item}</span>
+                </label>
+            `).join('');
+        }
+
+        function completeDay(type) {
+            const now = new Date();
+            const record = {
+                date: now.toLocaleDateString('th-TH', { day:'numeric', month:'short' }),
+                time: now.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' }),
+                status: type === 'success' ? 'สำเร็จ' : 'ไม่สำเร็จ',
+                type
+            };
+            if (type === 'success') state.streak++;
+            state.lastRecorded = Date.now();
+            state.history.unshift(record);
+            if (state.history.length > 7) state.history.pop();
+            save(); renderHistory();
+            showToast(type === 'success' ? "บันทึกสำเร็จ! +1 แต้ม 🌟" : "บันทึกแล้ว พยายามใหม่พรุ่งนี้ 🔥");
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-log');
+            if (!state.history || !state.history.length) {
+                container.innerHTML = `<p style="text-align:center;color:var(--muted);font-size:12px;padding:16px">ยังไม่มีประวัติการบันทึก</p>`;
+                return;
+            }
+            container.innerHTML = state.history.map(h => `
+                <div class="history-item">
+                    <div style="display:flex;align-items:center;gap:12px">
+                        <div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${h.type==='success'?'rgba(34,197,94,0.12)':'rgba(239,68,68,0.12)'};color:${h.type==='success'?'var(--green)':'var(--red)'}">
+                            <i class="fas ${h.type==='success'?'fa-check':'fa-times'}"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:12px;font-weight:700;color:white">${h.date}</div>
+                            <div style="font-size:10px;color:var(--muted)">${h.time} น.</div>
+                        </div>
+                    </div>
+                    <span class="badge ${h.type==='success'?'badge-success':'badge-fail'}">${h.status}</span>
+                </div>
+            `).join('');
+        }
+
+        function decrementStreak() {
+            if (state.streak > 0) { state.streak--; state.lastRecorded = 0; save(); showToast("ลบคะแนนและรีเซ็ตการบันทึกวันนี้แล้ว 🔄"); }
+        }
+        function redeemCheatDay() {
+            if (state.streak >= state.cheatTarget) {
+                state.streak -= state.cheatTarget; save(); showToast("🍕 แลก Cheat Day สำเร็จ! อร่อยให้เต็มที่ครับ");
+            }
+        }
+
+        function addNote() {
+            const input = document.getElementById('note-input');
+            if (!input.value.trim()) return;
+            state.notes.unshift({
+                id: Date.now(),
+                date: new Date().toLocaleDateString('th-TH', { day:'numeric', month:'short' }) + " " +
+                      new Date().toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit' }),
+                timestamp: Date.now(),
+                text: input.value
+            });
+            input.value = ""; save(); renderNotes();
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notes-history');
+            const weekAgo = Date.now() - 7 * 86400000;
+            const filtered = state.notes.filter(n => n.timestamp > weekAgo);
+            if (!filtered.length) {
+                container.innerHTML = `<p style="text-align:center;color:var(--muted);font-size:12px;padding:12px">ยังไม่มีบันทึกใน 7 วันนี้</p>`;
+                return;
+            }
+            container.innerHTML = filtered.map(n => `
+                <div class="note-item">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+                        <span style="font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent2)">${n.date}</span>
+                        <button onclick="deleteNote(${n.id})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;padding:0" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">
+                            <i class="fas fa-trash-can"></i>
+                        </button>
+                    </div>
+                    <p style="font-size:12px;color:#cbd5e1">${n.text}</p>
+                </div>
+            `).join('');
+        }
+        function deleteNote(id) { state.notes = state.notes.filter(n => n.id !== id); save(); renderNotes(); }
+
+        function renderTaskEditor() {
+            document.getElementById('task-editor-list').innerHTML = state.checklist.map((task, i) => `
+                <div class="task-edit-row">
+                    <input type="text" value="${task}" onchange="updateTask(${i}, this.value)" class="inp" style="font-size:12px;padding:8px 12px">
+                    <button onclick="removeTask(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer;padding:0 6px;font-size:14px" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+        function updateTask(idx, val) { state.checklist[idx] = val; save(); }
+        function removeTask(idx) { state.checklist.splice(idx, 1); save(); renderTaskEditor(); }
+        function addNewTask() {
+            const input = document.getElementById('new-task-input');
+            if (!input.value.trim()) return;
+            state.checklist.push(input.value);
+            input.value = ""; save(); renderTaskEditor();
+        }
+        function resetTasksToDefault() {
+            if (confirm("Reset ภารกิจกลับค่าเริ่มต้น?")) { state.checklist = [...DEFAULT_TASKS]; save(); renderTaskEditor(); }
+        }
+
+        function renderSettings() {
+            document.getElementById('workout-editor').innerHTML = state.workouts.map((w, i) => `
+                <div class="we-card">
+                    <div class="day-title">วัน${w.day}</div>
+                    <div class="space-y">
+                        <div>
+                            <label class="form-label">ชื่อท่าออกกำลังกาย</label>
+                            <input type="text" value="${w.title}" onchange="updateWData(${i},'title',this.value)" class="inp" style="font-size:12px" placeholder="เช่น Full Body A">
+                        </div>
+                        <div>
+                            <label class="form-label">รายละเอียด</label>
+                            <textarea onchange="updateWData(${i},'desc',this.value)" class="inp" placeholder="รายละเอียดท่าทาง...">${w.desc}</textarea>
+                        </div>
+                        <div class="grid-3">
+                            <div>
+                                <label class="form-label">เซ็ต</label>
+                                <input type="text" value="${w.sets||''}" onchange="updateWData(${i},'sets',this.value)" class="inp" style="text-align:center;font-size:12px" placeholder="3">
+                            </div>
+                            <div>
+                                <label class="form-label">ครั้ง/เวลา</label>
+                                <input type="text" value="${w.reps||''}" onchange="updateWData(${i},'reps',this.value)" class="inp" style="text-align:center;font-size:12px" placeholder="12-15">
+                            </div>
+                            <div>
+                                <label class="form-label">พัก</label>
+                                <input type="text" value="${w.rest||''}" onchange="updateWData(${i},'rest',this.value)" class="inp" style="text-align:center;font-size:12px" placeholder="60s">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label">ลิงก์วิดีโอ YouTube</label>
+                            <div class="yt-row">
+                                <i class="fab fa-youtube" style="color:var(--red);font-size:12px"></i>
+                                <input type="text" value="${w.link||''}" onchange="updateWData(${i},'link',this.value)" placeholder="วางลิงก์ที่นี่...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function updateWData(idx, field, val) { state.workouts[idx][field] = val; }
+        function updateCheatSettings(val) { state.cheatTarget = parseInt(val) || 7; save(); }
+        function saveAllSettings() { save(); renderWorkouts(); showToast("บันทึกข้อมูลและลิงก์เรียบร้อย ✅"); }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.style.opacity = '1';
+            setTimeout(() => t.style.opacity = '0', 3000);
+        }
+
+        async function generateAIMealPlan() {
+            if (!apiKey) { showToast("ไม่พบ API Key ในระบบ"); return; }
+            const btn = document.getElementById('ai-meal-btn');
+            btn.disabled = true; btn.innerText = "⏳ กำลังจัดเมนู...";
+            try {
+                const prompt = `สร้างตารางอาหารสุขภาพ 7 วัน (เช้า, กลางวัน, เย็น) โดยคุมแคลอรี่ที่ ${state.targetCal || 1500} kcal สำหรับเป้าหมายลดไขมัน ภาษาไทย ตอบเฉพาะ JSON array 7 objects`;
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
+                });
+                const data = await res.json();
+                state.meals = JSON.parse(data.candidates[0].content.parts[0].text);
+                save(); renderMeals(); showToast("AI อัปเดตเมนูอาหารให้แล้วครับ 🍽️");
+            } catch(e) { showToast("AI ขัดข้อง ลองใหม่อีกครั้ง"); }
+            finally { btn.disabled = false; btn.innerText = "✨ AI แนะนำเมนู"; }
+        }
+
+        // ─── SHOPPING LIST ───
+        let shopItems = JSON.parse(localStorage.getItem('fat_loss_shop_v1')) || [];
+        let shopFilter = 'all';
+
+        function saveShop() { localStorage.setItem('fat_loss_shop_v1', JSON.stringify(shopItems)); }
+
+        function addShopItem() {
+            const name = document.getElementById('shop-name').value.trim();
+            if (!name) { showToast("กรุณากรอกชื่อสินค้า"); return; }
+            shopItems.unshift({
+                id: Date.now(),
+                category: document.getElementById('shop-category').value,
+                name,
+                desc: document.getElementById('shop-desc').value.trim(),
+                link: document.getElementById('shop-link').value.trim(),
+                done: false
+            });
+            document.getElementById('shop-name').value = '';
+            document.getElementById('shop-desc').value = '';
+            document.getElementById('shop-link').value = '';
+            saveShop(); renderShop();
+            showToast("เพิ่มสินค้าแล้ว 🛒");
+        }
+
+        function deleteShopItem(id) {
+            shopItems = shopItems.filter(i => i.id !== id);
+            saveShop(); renderShop();
+        }
+
+        function toggleShopDone(id) {
+            const item = shopItems.find(i => i.id === id);
+            if (item) { item.done = !item.done; saveShop(); renderShop(); }
+        }
+
+        function renderShop() {
+            const categories = ['all', ...new Set(shopItems.map(i => i.category))];
+            const filterBtns = document.getElementById('shop-filter-btns');
+            filterBtns.innerHTML = categories.map(cat => `
+                <button onclick="setShopFilter('${cat}')" class="btn-tiny" style="
+                    background:${shopFilter === cat ? 'var(--accent)' : 'rgba(255,255,255,0.04)'};
+                    color:${shopFilter === cat ? 'white' : 'var(--muted)'};
+                    border:1px solid ${shopFilter === cat ? 'var(--accent)' : 'var(--border-bright)'};
+                    font-size:10px;padding:4px 10px;border-radius:8px;cursor:pointer;transition:all 0.2s">
+                    ${cat === 'all' ? '🔍 ทั้งหมด' : cat}
+                    <span style="font-size:9px;opacity:0.7;margin-left:3px">${cat === 'all' ? shopItems.length : shopItems.filter(i=>i.category===cat).length}</span>
+                </button>
+            `).join('');
+
+            const filtered = shopFilter === 'all' ? shopItems : shopItems.filter(i => i.category === shopFilter);
+            const container = document.getElementById('shop-items-container');
+
+            if (!filtered.length) {
+                container.innerHTML = `<div class="card" style="text-align:center;padding:40px 20px">
+                    <div style="font-size:40px;margin-bottom:12px">🛒</div>
+                    <div style="font-size:13px;color:var(--muted)">ยังไม่มีรายการสินค้า</div>
+                </div>`;
+                return;
+            }
+
+            // Group by category
+            const groups = {};
+            filtered.forEach(item => {
+                if (!groups[item.category]) groups[item.category] = [];
+                groups[item.category].push(item);
+            });
+
+            container.innerHTML = Object.entries(groups).map(([cat, items]) => `
+                <div class="card" style="padding:0;overflow:hidden">
+                    <div style="padding:12px 18px;background:rgba(99,102,241,0.06);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+                        <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2)">${cat}</span>
+                        <span style="font-size:10px;color:var(--muted)">${items.length} รายการ</span>
+                    </div>
+                    <div style="padding:8px 0">
+                        ${items.map(item => `
+                        <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 18px;border-bottom:1px solid var(--border);transition:background 0.2s${item.done ? ';opacity:0.5' : ''}" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleShopDone(${item.id})" style="width:16px;height:16px;accent-color:var(--accent);margin-top:3px;flex-shrink:0;cursor:pointer">
+                            <div style="flex:1;min-width:0">
+                                <div style="font-size:13px;font-weight:700;color:white;text-decoration:${item.done ? 'line-through' : 'none'};margin-bottom:2px">${item.name}</div>
+                                ${item.desc ? `<div style="font-size:11px;color:var(--muted);margin-bottom:4px">${item.desc}</div>` : ''}
+                                ${item.link ? `<a href="${item.link}" target="_blank" style="font-size:10px;color:var(--accent2);text-decoration:none;display:inline-flex;align-items:center;gap:4px;background:rgba(99,102,241,0.08);padding:3px 8px;border-radius:6px;border:1px solid rgba(99,102,241,0.2)" onmouseover="this.style.background='rgba(99,102,241,0.2)'" onmouseout="this.style.background='rgba(99,102,241,0.08)'"><i class="fas fa-arrow-up-right-from-square" style="font-size:9px"></i>เปิดลิงก์สินค้า</a>` : ''}
+                            </div>
+                            <button onclick="deleteShopItem(${item.id})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:0;flex-shrink:0;margin-top:2px" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">
+                                <i class="fas fa-trash-can"></i>
+                            </button>
+                        </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setShopFilter(cat) { shopFilter = cat; renderShop(); }
+
+        window.onload = () => { updateUI(); renderMeals(); renderNotes(); renderHistory(); renderShop(); };
+    </script>
+</body>
+</html>
